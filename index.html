@@ -177,11 +177,12 @@ body.is-empty .needdata{display:none}
 #tblRM tbody tr[data-r=""]{cursor:default}
 .vbadge{font:inherit;font-size:11.5px;font-weight:600;vertical-align:middle;margin-left:6px;color:var(--accent-ink);background:var(--accent);border:0;border-radius:999px;padding:2px 9px;cursor:pointer}
 #verList .v{border-top:1px solid var(--grid);padding:8px 0}#verList .v:first-child{border-top:0}#verList .v h3{font-size:13.5px;margin:0 0 2px}#verList .v h3 small{color:var(--muted);font-weight:500;margin-left:6px}#verList ul{margin:2px 0 0;padding-left:20px;color:var(--text2);font-size:12.5px}
+.vtag{order:99;margin-left:auto;font-size:11.5px;font-weight:700;color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:2px 10px;cursor:pointer;white-space:nowrap}
 .ctx{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
 .cx{font-size:11.5px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:1px 8px;color:var(--text2)}
 .cx b{color:var(--text);font-weight:600;margin-right:4px}
 .foot{margin-top:18px;text-align:center;font-size:11.5px;color:var(--muted)}
-.smgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.smgrid{display:flex;flex-direction:column;gap:12px}.smrow{display:flex;flex-wrap:wrap;gap:12px}.smrow>.sm{flex:1 1 0;min-width:300px}
 .sm{border:1px solid var(--border);border-radius:10px;padding:8px 10px 4px;background:var(--surface);min-width:0}
 .smh{font-size:12.5px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:6px}
 .smh span.g{font-weight:500;font-size:11.5px;color:var(--text2)}
@@ -233,7 +234,7 @@ body.is-empty .needdata{display:none}
     <div class="hint" style="margin-top:10px">ข้อมูลที่อัปโหลดใช้ดูชั่วคราวเท่านั้น <b>เมื่อรีเฟรชหน้าจะหายและหน้ากลับเป็นว่าง</b> ต้องอัปโหลดไฟล์ใหม่ทุกครั้งที่เปิดหน้า</div>
   </section>
 
-  <div class="filters">
+  <div class="filters"><span class="vtag" id="verTag" title="เวอร์ชันของ dashboard"></span>
     <div class="fgroup"><span class="flabel">ภาค</span><span id="chips" class="fgroup"></span></div>
     <div class="fgroup"><span class="flabel">เดือน (เลือกได้หลายเดือน)</span><span id="mchips" class="mchips"></span></div>
     <div class="fgroup"><span class="flabel">สีเส้น</span><span id="colors" class="fgroup"></span><button class="btn" id="btnColorReset" style="padding:3px 9px;font-size:12px">รีเซ็ตสี</button></div>
@@ -291,10 +292,10 @@ body.is-empty .needdata{display:none}
     <div class="card c6"><div class="ch"><h2>% เก็บได้ แยกชั้นหนี้ รายเดือน</h2><label class="tgl"><input type="checkbox" data-lbl="dLine"> แสดงเลข %</label></div><div class="hint" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="flabel">แสดง</span><select id="selDLineSplit" aria-label="แยกภาค % เก็บได้แยกชั้นหนี้"><option value="all">รวมภาคที่เลือก</option><option value="reg">แยกภาค (ช่องละภาค)</option></select><span>ยอดเก็บได้ ÷ เป้าค่างวด ของแต่ละชั้น · ชี้ที่จุดเพื่อดูค่า</span></div><div class="legend" id="lgDLine"></div><div class="chart" id="chDLine"></div></div>
   </div>
   <div class="grid">
-    <div class="card c7"><div class="ch"><h2>ชั้นหนี้ละเอียด (16 ชั้น)</h2><label class="tgl"><input type="checkbox" data-lbl="dBuck"> แสดงตัวเลข</label></div>
-      <div class="hint" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="flabel">ตัวชี้วัด</span><select id="selMetric" aria-label="ตัวชี้วัดรายชั้นหนี้"><option value="pct">% เก็บได้ (ยอดเงิน)</option><option value="cpct">% สัญญาที่เก็บได้</option><option value="n">จำนวนสัญญา</option><option value="t">เป้าค่างวด (฿)</option><option value="a">เก็บได้ (฿)</option><option value="gap">ยอดขาดเป้า (฿)</option></select><span class="flabel">เทียบย้อนหลัง</span><select id="selBuckCmp" aria-label="เทียบย้อนหลัง"><option value="0">ไม่เทียบ</option><option value="1">1 ช่วงก่อน</option><option value="2">2 ช่วงก่อน</option><option value="3">3 ช่วงก่อน</option></select><span id="hDBuck"></span></div>
+    <div class="card c12"><div class="ch"><h2>ชั้นหนี้ละเอียด (16 ชั้น)</h2><label class="tgl"><input type="checkbox" data-lbl="dBuck"> แสดงตัวเลข</label></div>
+      <div class="hint" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="flabel">ตัวชี้วัด</span><select id="selMetric" aria-label="ตัวชี้วัดรายชั้นหนี้"><option value="pct">% เก็บได้ (ยอดเงิน)</option><option value="cpct">% สัญญาที่เก็บได้</option><option value="n">จำนวนสัญญา</option><option value="t">เป้าค่างวด (฿)</option><option value="a">เก็บได้ (฿)</option><option value="gap">ยอดขาดเป้า (฿)</option></select></div><div class="hint" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="flabel">เดือนที่แสดง (เลือกได้ 1–6 เดือน ไม่ขึ้นกับตัวกรองเดือนด้านบน)</span><span id="buckChips" class="mchips"></span><button class="btn" id="btnBuckLast" style="padding:3px 9px;font-size:12px">ล่าสุด 4 เดือน</button><button class="btn" id="btnBuckTop" style="padding:3px 9px;font-size:12px">ตามตัวกรองด้านบน</button><span id="hDBuck"></span></div>
       <div class="legend" id="lgDBuck"></div><div class="chart" id="chDBuck"></div></div>
-    <div class="card c5"><div class="ch"><h2>สัดส่วนชั้นหนี้ แยกภาค</h2><label class="tgl"><input type="checkbox" data-lbl="dRegion"> แสดงเลข %</label></div><div class="hint" id="hDReg"></div><div class="legend" id="lgDReg"></div><details class="guide" open><summary>วิธีอ่านกราฟ</summary><div id="gDReg"></div></details><div class="chart" id="chDReg"></div></div>
+    <div class="card c12"><div class="ch"><h2>สัดส่วนชั้นหนี้ แยกภาค</h2><label class="tgl"><input type="checkbox" data-lbl="dRegion"> แสดงเลข %</label></div><div class="hint" id="hDReg"></div><div class="legend" id="lgDReg"></div><details class="guide" open><summary>วิธีอ่านกราฟ</summary><div id="gDReg"></div></details><div class="chart" id="chDReg"></div></div>
   </div>
   <div class="card" style="margin-bottom:16px"><div class="ch"><h2>เปรียบเทียบภาค แยกตามชั้นหนี้</h2><label class="tgl"><input type="checkbox" data-lbl="dCmp"> แสดงตัวเลข</label></div>
     <div class="hint" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="flabel">ดูแบบ</span><select id="selCmpView" aria-label="มุมมองเปรียบเทียบ"><option value="cls">แยกตามชั้นหนี้ (เดือนที่เลือก)</option><option value="mon">แยกตามเดือน (แนวโน้ม)</option></select><span id="cmpClsWrap" style="display:none;align-items:center;gap:6px"><span class="flabel">ชั้น</span><select id="selCmpCls" aria-label="ชั้นหนี้"><option value="P">P</option><option value="SM">SM</option><option value="NPL">NPL</option></select></span><span class="flabel">ตัวชี้วัด</span><select id="selCmp" aria-label="ตัวชี้วัดเปรียบเทียบภาค"><option value="share">สัดส่วนชั้นหนี้</option><option value="pct">% เก็บได้</option><option value="dshare">สัดส่วน เทียบค่ารวม (ส่วนต่าง จุด %)</option><option value="dpct">% เก็บได้ เทียบค่ารวม (ส่วนต่าง จุด %)</option></select><span id="hDCmp"></span></div>
@@ -328,8 +329,10 @@ body.is-empty .needdata{display:none}
 
 <script>
 // ===== เวอร์ชัน: แก้ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (เพิ่มรายการบนสุดของ CHANGES และแก้ CHANGELOG.md ให้ตรงกัน) =====
-const APP_VERSION='1.3.1';
+const APP_VERSION='1.4.0';
 const CHANGES=[
+ ['1.4.0','9 ธ.ค. 2569',['ชั้นหนี้ละเอียด 16 ชั้น: เลือกเดือนที่จะเทียบได้ในกราฟเอง 1–6 เดือน ไม่ต้องอิงตัวกรองเดือนด้านบน','ชั้นหนี้ละเอียด 16 ชั้น: แสดงตัวเลขทุกแท่ง ถ้าแท่งแคบจะแสดงเลขแนวตั้ง และกราฟเต็มความกว้างหน้า','สัดส่วนชั้นหนี้ แยกภาค: เต็มความกว้างหน้า','แสดงเลขเวอร์ชันบนแถบตัวกรอง (ติดด้านบนตลอดเวลาเลื่อน) และบนแท็บเบราว์เซอร์']],
+ ['1.3.2','9 ธ.ค. 2569',['กราฟแบบช่องละภาค: จัดเป็นแถว แถวละไม่เกิน 3 ช่อง (เช่น 5 ช่อง = บน 2 ล่าง 3) และสูงขึ้นเป็น 300 px','กดขยาย: แบ่งความสูงจอตามจำนวนแถว ได้สัดส่วนพอดี']],
  ['1.3.1','9 ธ.ค. 2569',['กราฟ % สัญญา vs % ยอดเงิน รายเดือน แยกภาค: เต็มความกว้างหน้าและสูงขึ้น','กราฟแบบช่องละภาค: เมื่อกดขยาย ทุกช่องจัดเต็มจอพอดี ไม่ยืดผิดสัดส่วน','กราฟจุดคู่ % สัญญา vs % ยอดเงิน: เต็มความกว้างหน้า']],
  ['1.3.0','9 ธ.ค. 2569',['สัดส่วนชั้นหนี้ รายเดือน และ % เก็บได้แยกชั้นหนี้: เลือกแสดงแบบแยกภาคได้ (ช่องละภาค ใช้สเกลเดียวกัน)','ชั้นหนี้ละเอียด 16 ชั้น: เทียบย้อนหลังได้ 1–3 ช่วง','ทุกกราฟ/ตารางแสดงป้ายภาคและช่วงเดือนที่ใช้คำนวณ','เพิ่มเลขเวอร์ชันและประวัติเวอร์ชันในหน้า และในไฟล์ Excel ที่ส่งออก']],
  ['1.2.0','9 ธ.ค. 2569',['กราฟเส้นแยกภาค: เลือกตัวชี้วัด % ยอดเงิน / % สัญญา / ช่องว่าง','กราฟจุดคู่ % สัญญา vs % ยอดเงิน (รายภาค / รายกลุ่ม)','กราฟ % สัญญา vs % ยอดเงิน รายเดือน แยกภาค']],
@@ -344,7 +347,7 @@ const LS_DATA='collect_dash_data_v1', LS_THEME='collect_dash_theme_v1';
 // ---------- state ----------
 let DATA=[]; // {m,r,g,n,t,k,a}  n=สัญญาทั้งหมด t=เป้า k=เก็บได้(สัญญา) a=เก็บได้จำนวน(บาท)
 let META={name:'ข้อมูลตั้งต้น',at:null};
-const S={theme:'light',regions:new Set(),allRegions:[],months:new Set(),thr:.5,group:null,q:'',sort:{key:'g',dir:1},base:'n',metric:'pct',cmp:'share',cmpView:'cls',cmpCls:'P',dsort:{key:'g',dir:1},wf:'a',lineM:'pct',dumb:'r',dMixSplit:'all',dLineSplit:'all',buckCmp:0,lbl:{hist:true,wf:true,dumb:true,cva:false,dMix:true,dLine:true,dBuck:true,dRegion:true,dCmp:true,dSM:true,dNPL:true,line:true,bars:true,region:true,top:true,bot:true,move:true,scatter:false,group:true,pareto:true}};
+const S={theme:'light',regions:new Set(),allRegions:[],months:new Set(),thr:.5,group:null,q:'',sort:{key:'g',dir:1},base:'n',metric:'pct',cmp:'share',cmpView:'cls',cmpCls:'P',dsort:{key:'g',dir:1},wf:'a',lineM:'pct',dumb:'r',dMixSplit:'all',dLineSplit:'all',buckMs:null,lbl:{hist:true,wf:true,dumb:true,cva:false,dMix:true,dLine:true,dBuck:true,dRegion:true,dCmp:true,dSM:true,dNPL:true,line:true,bars:true,region:true,top:true,bot:true,move:true,scatter:false,group:true,pareto:true}};
 let MONTHS=[],REGIONS=[];
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -500,7 +503,8 @@ $('#selMetric').onchange=e=>{S.metric=e.target.value;if(hasDebt())renderDBuck()}
 $('#selWF').onchange=e=>{S.wf=e.target.value;renderWF()};
 $('#selDMixSplit').onchange=e=>{S.dMixSplit=e.target.value;if(hasDebt())renderDMix()};
 $('#selDLineSplit').onchange=e=>{S.dLineSplit=e.target.value;if(hasDebt())renderDLine()};
-$('#selBuckCmp').onchange=e=>{S.buckCmp=+e.target.value;if(hasDebt()){renderDBuck();renderCtx()}};
+$('#btnBuckLast').onclick=()=>{S.buckMs=MONTHS.slice(-4);renderDBuck();renderCtx()};
+$('#btnBuckTop').onclick=()=>{S.buckMs=selM().slice(-6);renderDBuck();renderCtx()};
 $('#btnVer').onclick=()=>$('#verPanel').classList.toggle('open');$('#btnVerClose').onclick=()=>$('#verPanel').classList.remove('open');
 $('#selLine').onchange=e=>{S.lineM=e.target.value;renderLine()};
 $('#selDumb').onchange=e=>{S.dumb=e.target.value;renderDumb()};
@@ -549,7 +553,7 @@ function labelsNoOverlap(items,gap=13){items.sort((a,b)=>a.y-b.y);for(let i=1;i<
 function emptyMsg(el,t){el.innerHTML=`<div class="empty">${t}</div>`}
 
 function lineChart(el,months,series,o={}){
-  const w=W(el),h=hh(el,o.h||300),m={l:46,r:o.rightPad??96,t:10,b:26};
+  const w=W(el),h=o.hx||hh(el,o.h||300),m={l:46,r:o.rightPad??96,t:10,b:26};
   const vals=series.flatMap(s=>s.values).filter(v=>v!=null);
   if(!vals.length||months.length<1)return emptyMsg(el,'ไม่มีข้อมูล');
   let lo=Math.min(...vals),hi=Math.max(...vals);const padv=(hi-lo)*.12||.05;if(o.domain){lo=o.domain[0];hi=o.domain[1]}else if(o.neg){lo=Math.min(0,lo-padv);hi=Math.max(0,hi+padv)}else{lo=Math.max(0,lo-padv);hi=Math.min(1.2,hi+padv)}
@@ -733,9 +737,8 @@ function renderCvA(){
   const vals=panels.flatMap(p=>p.v.flatMap(a=>[a.pct,a.cpct])).filter(v=>v!=null);
   if(!vals.length||!TM.length)return emptyMsg(el,'ไม่มีข้อมูล');
   const pad=(d3.max(vals)-d3.min(vals))*.12||.05,dom=[Math.max(0,d3.min(vals)-pad),Math.min(1.1,d3.max(vals)+pad)];
-  el.innerHTML='<div class="smgrid"></div>';const wrap=el.firstChild;
-  panels.forEach(p=>{const box=document.createElement('div');box.className='sm';wrap.appendChild(box);p.box=box});
-  const PH=smH(el,240);
+  const boxes=smLayout(el,panels.length);panels.forEach((p,i)=>p.box=boxes[i]);
+  const PH=smH(el,300);
   panels.forEach(p=>{const box=p.box;
     const last=[...p.v].reverse().find(a=>a.pct!=null&&a.cpct!=null),g=last?last.cpct-last.pct:null;
     box.innerHTML=`<div class="smh"><span>${p.reg?shapeHTML(p.reg):''}${esc(p.name)}</span><span class="g">${g==null?'':'ช่องว่างล่าสุด '+pp(g)}</span></div><div></div>`;
@@ -968,12 +971,12 @@ function renderCtx(){
     if(md==='cur')h+=cx('เดือน',mRange(selM()));
     else if(md==='trend')h+=trend;
     else if(md==='cmp')h+=cx('เดือน',mRange(selM()))+cx('เทียบกับ',pv?mRange(pv):'ไม่มีช่วงก่อนหน้า');
-    else if(md==='buck'){h+=cx('เดือน',mRange(selM()));const b=prevBlocks(S.buckCmp);if(S.buckCmp)h+=cx('เทียบย้อนหลัง',b.length?b.map(mRange).join(' · '):'ไม่มีช่วงก่อนหน้า')}
+    else if(md==='buck')h+=cx('เดือนที่แสดง',buckMonths().map(m=>mShort(m)+(yrOf(m)?' '+yrOf(m):'')).join(' · ')||'–');
     else if(md==='group')h=cx('กลุ่ม',S.group||'–')+cx('ภาค',(DATA.find(x=>x.g===S.group)||{}).r||'–')+trend;
     d.innerHTML=h});
 }
 function renderVersion(){
-  $('#btnVer').textContent='v'+APP_VERSION;
+  $('#btnVer').textContent='v'+APP_VERSION;$('#verTag').textContent='v'+APP_VERSION;$('#verTag').onclick=()=>{$('#verPanel').classList.add('open');window.scrollTo({top:0,behavior:'smooth'})};document.title='Dashboard ยอดจัดเก็บ รายภาค / กลุ่ม · v'+APP_VERSION;
   $('#verList').innerHTML=CHANGES.map(([v,d,items],i)=>`<div class="v"><h3>v${esc(v)}<small>${esc(d)}${i===0?' · ล่าสุด':''}</small></h3><ul>${items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`).join('');
   $('#foot').textContent=`Dashboard ยอดจัดเก็บ · เวอร์ชัน ${APP_VERSION} (${CHANGES[0][1]})`;
 }
@@ -1029,7 +1032,7 @@ const clsLegend=()=>CLS.map(c=>`<span>${clsSym(c.k)}${c.name} <span style="color
 const colMix=(c,v,lo,hi)=>`background:color-mix(in srgb,${c} ${Math.round(10+((v-lo)/((hi-lo)||1))*55)}%,var(--surface))`;
 
 function stackV(el,cats,get,o={}){
-  const w=W(el),h=hh(el,o.h||300),m={l:42,r:8,t:22,b:26};
+  const w=W(el),h=o.hx||hh(el,o.h||300),m={l:42,r:8,t:22,b:26};
   if(!cats.length)return emptyMsg(el,'ไม่มีข้อมูล');
   const x=d3.scaleBand().domain(cats.map(c=>c.key)).range([m.l,w-m.r]).padding(.3),y=d3.scaleLinear().domain([0,1]).range([h-m.b,m.t]);
   const svg=svgIn(el,w,h);
@@ -1111,19 +1114,26 @@ function renderDIns(){
     if(ms.length>1)out.push(['แนวโน้ม NPL ในช่วงที่เลือก',`สัดส่วน NPL สูงสุดเดือน <b>${esc(ms[0].m)}</b> (${pct(shOf(ms[0].c.NPL))}) ต่ำสุดเดือน <b>${esc(ms[ms.length-1].m)}</b> (${pct(shOf(ms[ms.length-1].c.NPL))})`])}
   $('#dIns').innerHTML=out.map(([t,h])=>`<div class="ins"><div class="t">${t}</div>${h}</div>`).join('');
 }
+// จัดแผงเป็นแถว แถวละไม่เกิน 3 ช่อง แถวบนน้อยกว่า เช่น 4 = 2+2, 5 = 2+3, 7 = 2+2+3
+function smLayout(el,n){
+  el.innerHTML='<div class="smgrid"></div>';const wrap=el.firstChild,rows=n<=3?1:Math.ceil(n/3),base=Math.floor(n/rows),extra=n%rows,boxes=[];
+  for(let r=0;r<rows;r++){const row=document.createElement('div');row.className='smrow';wrap.appendChild(row);
+    const k=base+(r>=rows-extra?1:0);for(let i=0;i<k;i++){const b=document.createElement('div');b.className='sm';row.appendChild(b);boxes.push(b)}}
+  return boxes;
+}
 // ความสูงแผงเล็ก: ปกติ = base · ขยาย = แบ่งความสูงจอตามจำนวนแถวให้พอดีหน้าจอ
 function smH(el,base){
   const card=el.closest('.card.expanded'),wrap=el.querySelector('.smgrid');if(!card||!wrap)return base;
-  const n=wrap.children.length,cols=Math.max(1,getComputedStyle(wrap).gridTemplateColumns.split(' ').filter(Boolean).length),rows=Math.ceil(n/cols);
+  const rows=wrap.children.length;
   const top=wrap.getBoundingClientRect().top-card.getBoundingClientRect().top+card.scrollTop;
-  const avail=card.clientHeight-top-30-(rows-1)*10;
-  return Math.max(base,Math.floor(avail/rows)-40);
+  const avail=card.clientHeight-top-30-(rows-1)*12;
+  return Math.max(220,Math.floor(avail/rows)-44);
 }
 // แผงเล็กช่องละภาค (+ รวม)
 function smPanels(el,withTot=true){
   const rr=S.allRegions.filter(r=>S.regions.has(r)),list=[...rr,...(withTot&&rr.length>1?[null]:[])];
-  el.innerHTML='<div class="smgrid"></div>';
-  return list.map(r=>{const box=document.createElement('div');box.className='sm';el.firstChild.appendChild(box);
+  const boxes=smLayout(el,list.length);
+  return list.map((r,i)=>{const box=boxes[i];
     box.innerHTML=`<div class="smh"><span>${r?shapeHTML(r)+esc(r):'รวมที่เลือก'}</span><span class="g"></span></div><div></div>`;
     return{r,c:box.lastChild,g:box.querySelector('.g'),rows:r?rowsR().filter(d=>d.r===r&&d.bk):rowsR().filter(d=>d.bk)}});
 }
@@ -1138,7 +1148,7 @@ function renderDMix(){
   if(!split){const rows=rowsR().filter(d=>d.bk);return stackV(el,cats.filter(c=>clsAgg(rows.filter(d=>d.m===c.key)).tot.t),mixGet(rows))}
   smPanels(el).forEach(p=>{const last=[...TM].reverse().map(m=>clsAgg(p.rows.filter(d=>d.m===m))).find(a=>a.tot.t);
     p.g.textContent=last?`NPL ล่าสุด ${pct(shOf(last.NPL))}`:'';
-    stackV(p.c,cats.filter(c=>clsAgg(p.rows.filter(d=>d.m===c.key)).tot.t),mixGet(p.rows,p.r||'รวมที่เลือก'),{h:smH(el,250)})});
+    stackV(p.c,cats.filter(c=>clsAgg(p.rows.filter(d=>d.m===c.key)).tot.t),mixGet(p.rows,p.r||'รวมที่เลือก'),{hx:smH(el,300)})});
 }
 function renderDLine(){
   const TM=trendM(),el=$('#chDLine'),split=S.dLineSplit==='reg';
@@ -1151,37 +1161,47 @@ function renderDLine(){
   if(!vals.length)return emptyMsg(el,'ไม่มีข้อมูล');
   const pad=(d3.max(vals)-d3.min(vals))*.08||.05,dom=[Math.max(0,d3.min(vals)-pad),Math.min(1.1,d3.max(vals)+pad)];
   ps.forEach(p=>{const t=p.series[3].values.filter(v=>v!=null).pop();p.g.textContent=t==null?'':`รวมล่าสุด ${pct(t)}`;
-    lineChart(p.c,TM,p.series,{labels:S.lbl.dLine,h:smH(el,240),rightPad:48,endShort:true,domain:dom})});
+    lineChart(p.c,TM,p.series,{labels:S.lbl.dLine,hx:smH(el,300),rightPad:48,endShort:true,domain:dom})});
 }
 // ช่วงก่อนหน้า n ช่วง (ช่วงละเท่ากับจำนวนเดือนที่เลือก) ใช้ได้เมื่อเลือกเดือนที่ติดกัน
 function prevBlocks(n){const s=selM();if(!s.length||!n)return [];const i0=MONTHS.indexOf(s[0]);if(!s.every((m,j)=>MONTHS.indexOf(m)===i0+j))return [];const L=s.length,out=[];for(let k=1;k<=n;k++){const a=i0-k*L;if(a<0)break;out.push(MONTHS.slice(a,a+L))}return out}
 const MET={pct:{l:'% เก็บได้ (ยอดเงิน)',f:v=>(v*100).toFixed(1)+'%',ax:d=>Math.round(d*100)+'%'},cpct:{l:'% สัญญาที่เก็บได้',f:v=>(v*100).toFixed(1)+'%',ax:d=>Math.round(d*100)+'%'},
   n:{l:'จำนวนสัญญา',f:v=>fmtInt(v),ax:d3.format('~s')},t:{l:'เป้าค่างวด (ล้านบาท)',f:v=>(v/1e6).toFixed(1),ax:d=>d/1e6+'M'},a:{l:'เก็บได้ (ล้านบาท)',f:v=>(v/1e6).toFixed(1),ax:d=>d/1e6+'M'},gap:{l:'ยอดขาดเป้า (ล้านบาท)',f:v=>(v/1e6).toFixed(1),ax:d=>d/1e6+'M'}};
+// เดือนที่แสดงในกราฟชั้นหนี้ละเอียด (เลือกในกราฟเอง) · ค่าเริ่มต้น = 4 เดือนล่าสุด
+function buckMonths(){const ok=MONTHS.filter(m=>DATA.some(d=>d.m===m&&d.bk));
+  if(!S.buckMs||!S.buckMs.some(m=>ok.includes(m)))S.buckMs=ok.slice(-4);
+  return ok.filter(m=>S.buckMs.includes(m))}
+function buildBuckChips(){const w=$('#buckChips'),sel=buckMonths(),ok=MONTHS.filter(m=>DATA.some(d=>d.m===m&&d.bk));w.innerHTML='';
+  ok.forEach(m=>{const b=document.createElement('button');b.className='chip m';b.textContent=mShort(m)+(yrOf(m)?' '+yrOf(m).slice(-2):'');b.title=m;b.setAttribute('aria-pressed',sel.includes(m));
+    b.onclick=()=>{let a=buckMonths();if(a.includes(m)){if(a.length>1)a=a.filter(x=>x!==m)}else{if(a.length>=6){$('#hDBuck').textContent='เลือกได้สูงสุด 6 เดือน (เอาเดือนที่ไม่ใช้ออกก่อน)';return}a=[...a,m]}S.buckMs=a;renderDBuck();renderCtx()};w.appendChild(b)})}
 function renderDBuck(){
-  const mt=MET[S.metric]||MET.pct,order={P:0,SM:1,NPL:2},el=$('#chDBuck');
+  const mt=MET[S.metric]||MET.pct,order={P:0,SM:1,NPL:2},el=$('#chDBuck'),ms=buckMonths();
+  buildBuckChips();
   const vOf=o=>S.metric==='pct'?(o.t?o.a/o.t:null):S.metric==='cpct'?(o.n?o.k/o.n:null):S.metric==='gap'?o.t-o.a:o[S.metric];
-  const blocks=prevBlocks(S.buckCmp);
-  const periods=[...blocks.slice().reverse().map(ms=>({lab:lblOf(ms),bk:bkAgg(rowsR().filter(d=>d.bk&&ms.includes(d.m)))})),{lab:lblOf(selM()),bk:bkAgg(dRows()),cur:true}];
-  const np=periods.length,shade=[100,62,42,26];periods.forEach((p,i)=>p.sh=shade[np-1-i]);
+  const np=ms.length,periods=ms.map((m,i)=>({m,lab:mShort(m)+(yrOf(m)?' '+yrOf(m).slice(-2):''),bk:bkAgg(rowsR().filter(d=>d.bk&&d.m===m)),sh:np===1?100:Math.round(28+72*i/(np-1)),last:i===np-1}));
   const codes=BUCKETS.map((b,i)=>({...b,i,k:classOf(b.code)})).sort((a,b)=>order[a.k]-order[b.k]||a.code.localeCompare(b.code));
-  $('#hDBuck').textContent=`${mt.l} · เรียงตามกลุ่ม P → SM → NPL`+(S.buckCmp?(blocks.length?` · แท่งจาง = ช่วงก่อนหน้า (ซ้าย = เก่าสุด) · ตัวเลขบนแท่ง = ช่วงที่เลือก`:' · ไม่มีช่วงก่อนหน้าให้เทียบ (เลือกเดือน/ช่วงเดือนที่ติดกัน และต้องมีข้อมูลเดือนก่อนหน้า)'):'');
-  $('#lgDBuck').innerHTML=clsLegend()+(np>1?periods.map(p=>`<span><i style="background:color-mix(in srgb,var(--text2) ${p.sh}%,var(--surface))"></i>${esc(p.lab)}${p.cur?' (ที่เลือก)':''}</span>`).join(''):'<span style="color:var(--muted)">แกน X = รหัสชั้นหนี้ (ชี้เพื่อดูชื่อเต็ม)</span>');
-  if(!codes.length)return emptyMsg(el,'ไม่มีข้อมูล');
-  const w=W(el),h=hh(el,300),m={l:46,r:8,t:20,b:26};
-  const x0=d3.scaleBand().domain(codes.map(c=>c.code)).range([m.l,w-m.r]).padding(np>1?.16:.22),x1=d3.scaleBand().domain(d3.range(np)).range([0,x0.bandwidth()]).padding(np>1?.08:0);
+  $('#hDBuck').textContent=`${mt.l} · เรียงตามกลุ่ม P → SM → NPL`+(np>1?' · แต่ละชั้น: ซ้าย = เดือนเก่าสุด → ขวา = ล่าสุด (สีเข้มสุด)':'');
+  $('#lgDBuck').innerHTML=clsLegend()+(np>1?periods.map(p=>`<span><i style="background:color-mix(in srgb,var(--text2) ${p.sh}%,var(--surface))"></i>${esc(p.m)}</span>`).join(''):'<span style="color:var(--muted)">แกน X = รหัสชั้นหนี้ (ชี้เพื่อดูชื่อเต็ม)</span>');
+  if(!codes.length||!np)return emptyMsg(el,'ไม่มีข้อมูล');
+  const w=W(el),h=hh(el,np>1?360:320);
+  const x0=d3.scaleBand().domain(codes.map(c=>c.code)).range([46,w-8]).padding(np>1?.14:.22),x1=d3.scaleBand().domain(d3.range(np)).range([0,x0.bandwidth()]).padding(np>1?.06:0);
+  const bw=x1.bandwidth(),texts=periods.flatMap(p=>codes.map(c=>{const v=vOf(p.bk[c.i]);return v==null?'':mt.f(v)}));
+  const fs=10.5,maxLen=d3.max(texts,t=>t.length)||1,vert=S.lbl.dBuck&&maxLen*fs*.58>bw+2;
+  const m={l:46,r:8,t:S.lbl.dBuck?(vert?maxLen*6.4+12:22):14,b:26};
   const allv=periods.flatMap(p=>codes.map(c=>vOf(p.bk[c.i]))).filter(v=>v!=null);
-  const y=d3.scaleLinear().domain([Math.min(0,d3.min(allv)||0),(d3.max(allv)||1)*1.12]).nice().range([h-m.b,m.t]);
+  const y=d3.scaleLinear().domain([Math.min(0,d3.min(allv)||0),(d3.max(allv)||1)*1.04]).nice().range([h-m.b,m.t]);
   const svg=svgIn(el,w,h);
   axisStyle(svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(mt.ax).tickSize(-(w-m.l-m.r)).tickPadding(8)).call(g=>g.select('.domain').remove()));
   axisStyle(svg.append('g').attr('transform',`translate(0,${h-m.b})`).call(d3.axisBottom(x0).tickSize(0).tickPadding(8)).call(g=>g.select('.domain').style('stroke','var(--border)')));
-  const bw=x1.bandwidth(),fs=Math.max(7.5,Math.min(10.5,(np>1?x0.bandwidth()/2.6:bw/3.4)));
   codes.forEach(c=>{const cl=clsDef(c.k),bx0=x0(c.code);
     periods.forEach((p,pi)=>{const v=vOf(p.bk[c.i]);if(v==null)return;const yy=y(Math.max(v,0)),hh2=Math.max(0,Math.abs(y(v)-y(0))),bx=bx0+x1(pi),r=Math.min(3,bw/2,hh2);
       svg.append('path').attr('d',`M${bx},${yy+hh2}V${yy+r}Q${bx},${yy} ${bx+r},${yy}H${bx+bw-r}Q${bx+bw},${yy} ${bx+bw},${yy+r}V${yy+hh2}Z`).style('fill',p.sh===100?cl.color:`color-mix(in srgb,${cl.color} ${p.sh}%,var(--surface))`);
-      if(S.lbl.dBuck&&p.cur)svg.append('text').attr('x',np>1?bx0+x0.bandwidth()/2:bx+bw/2).attr('y',y(Math.max(v,...periods.map(q=>vOf(q.bk[c.i])??0),0))-5).attr('text-anchor','middle').style('fill','var(--text)').style('font-size',fs+'px').style('font-weight','600').text(mt.f(v))});
-    const cur=periods[np-1].bk[c.i],cv=vOf(cur);
-    const tip=`<div class="h">${esc(c.label)}</div>`+trow(clsSym(c.k),cl.name,'')+periods.slice().reverse().map(p=>{const v=vOf(p.bk[c.i]);const d=!p.cur&&v!=null&&cv!=null?cv-v:null;return trow('',p.lab+(p.cur?' (ที่เลือก)':''),v==null?'–':mt.f(v)+(d==null?'':` <span style="color:var(--muted);font-weight:500">(${S.metric.endsWith('pct')?pp(d):(d>=0?'+':'−')+fmtM(Math.abs(d))})</span>`))}).join('')
-      +`<div style="margin-top:4px;color:var(--muted)">ช่วงที่เลือก: ${fmtInt(cur.n)} สัญญา · เก็บได้ ${fmtInt(cur.k)} สัญญา · ฿${fmtM(cur.a)} / ฿${fmtM(cur.t)}</div>`;
+      if(S.lbl.dBuck){const t=svg.append('text').style('fill',p.last?'var(--text)':'var(--text2)').style('font-size',(vert?10:fs)+'px').style('font-weight',p.last?'700':'500').text(mt.f(v));
+        if(vert)t.attr('transform',`translate(${bx+bw/2+3.3},${yy-4}) rotate(-90)`).attr('text-anchor','start');
+        else t.attr('x',bx+bw/2).attr('y',yy-5).attr('text-anchor','middle')}});
+    const tip=`<div class="h">${esc(c.label)}</div>`+trow(clsSym(c.k),cl.name,'')+periods.slice().reverse().map((p,ri,arr)=>{const v=vOf(p.bk[c.i]),q=arr[ri+1],pv=q?vOf(q.bk[c.i]):null,d=v!=null&&pv!=null?v-pv:null;
+        return trow('',p.m,v==null?'–':mt.f(v)+(d==null?'':` <span style="color:var(--muted);font-weight:500">(${S.metric.endsWith('pct')?pp(d):(d>=0?'+':'−')+fmtM(Math.abs(d))} จากเดือนก่อน)</span>`))}).join('')
+      +(()=>{const o=periods[np-1].bk[c.i];return `<div style="margin-top:4px;color:var(--muted)">${esc(periods[np-1].m)}: ${fmtInt(o.n)} สัญญา · เก็บได้ ${fmtInt(o.k)} สัญญา · ฿${fmtM(o.a)} / ฿${fmtM(o.t)}</div>`})();
     svg.append('rect').attr('x',bx0-3).attr('y',m.t).attr('width',x0.bandwidth()+6).attr('height',h-m.t-m.b).attr('fill','transparent').on('pointermove',ev=>showTip(tip,ev)).on('pointerleave',hideTip)});
 }
 function renderDReg(){
