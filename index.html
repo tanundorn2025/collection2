@@ -175,6 +175,10 @@ label.radio{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:
 .empty{padding:30px;text-align:center;color:var(--muted)}
 body.is-empty .needdata{display:none}
 #tblRM tbody tr[data-r=""]{cursor:default}
+.smgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.sm{border:1px solid var(--border);border-radius:10px;padding:8px 10px 4px;background:var(--surface);min-width:0}
+.smh{font-size:12.5px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.smh span.g{font-weight:500;font-size:11.5px;color:var(--text2)}
 @media print{
   @page{size:A4 landscape;margin:10mm}
   body{background:#fff;font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -234,8 +238,21 @@ body.is-empty .needdata{display:none}
   <div class="card" style="margin-bottom:16px"><h2>ข้อสังเกตอัตโนมัติ</h2><div class="hint" id="insHint"></div><div class="insights" id="insights"></div></div>
 
   <div class="grid">
-    <div class="card c6"><div class="ch"><h2>แนวโน้ม % เก็บได้ รายเดือน แยกภาค</h2><label class="tgl"><input type="checkbox" data-lbl="line"> แสดงเลข %</label></div><div class="hint" id="hLine"></div><div class="legend" id="lgLine"></div><div class="chart" id="chLine"></div></div>
+    <div class="card c6"><div class="ch"><h2 id="tLine">แนวโน้ม % เก็บได้ รายเดือน แยกภาค</h2><label class="tgl"><input type="checkbox" data-lbl="line"> แสดงเลข %</label></div>
+      <div class="hint" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px"><span class="flabel">เทียบภาคด้วย</span><select id="selLine" aria-label="ตัวชี้วัดกราฟเส้นแยกภาค"><option value="pct">% เก็บได้ (ยอดเงิน)</option><option value="cpct">% สัญญาที่เก็บได้</option><option value="diff">ช่องว่าง % สัญญา − % ยอดเงิน</option></select></div>
+      <div class="hint" id="hLine"></div><div class="legend" id="lgLine"></div><div class="chart" id="chLine"></div></div>
     <div class="card c6"><div class="ch"><h2>เป้า vs ยอดเก็บได้ รายเดือน</h2><label class="tgl"><input type="checkbox" data-lbl="bars"> แสดงตัวเลข</label></div><div class="hint">รวมตามภาคที่เลือก · ตัวเลขบนแท่ง = ล้านบาท (เป้า / เก็บได้) · ตัวเลขในแท่งสีเข้ม = % เก็บได้</div><div class="chart" id="chBars"></div><div class="legend"><span><i style="background:var(--surface2);border:1px solid var(--muted)"></i>เป้าค่างวด</span><span><i style="background:var(--accent)"></i>เก็บได้</span></div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card c5"><div class="ch"><h2>% สัญญา vs % ยอดเงิน</h2><label class="tgl"><input type="checkbox" data-lbl="dumb"> แสดงเลข %</label></div>
+      <div class="hint" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="flabel">แสดง</span><select id="selDumb" aria-label="มุมมองเทียบ % สัญญา กับ % ยอดเงิน"><option value="r">รายภาค</option><option value="g">รายกลุ่ม (ช่องว่างมากสุด 15)</option></select><span id="hDumb"></span></div>
+      <div class="legend"><span><i style="background:var(--accent);border-radius:50%"></i>% ยอดเงิน</span><span><i style="background:var(--s4);transform:rotate(45deg) scale(.85)"></i>% สัญญา</span><span style="color:var(--muted)">ตัวเลขขวา = % สัญญา − % ยอดเงิน (จุด) · สีส้ม = เก็บได้ตามสัญญาแต่ยอดเงินไม่ถึง</span></div>
+      <div class="chart" id="chDumb"></div></div>
+    <div class="card c7"><div class="ch"><h2>% สัญญา vs % ยอดเงิน รายเดือน แยกภาค</h2><label class="tgl"><input type="checkbox" data-lbl="cva"> แสดงเลข %</label></div>
+      <div class="hint" id="hCvA"></div>
+      <div class="legend"><span><i style="background:var(--accent);height:3px;vertical-align:3px"></i>% ยอดเงิน</span><span><i style="background:var(--s4);height:3px;vertical-align:3px"></i>% สัญญา</span><span><i style="background:color-mix(in srgb,var(--s4) 22%,transparent)"></i>ช่องว่าง</span></div>
+      <div class="chart" id="chCvA"></div></div>
   </div>
 
   <div class="grid">
@@ -311,7 +328,7 @@ const LS_DATA='collect_dash_data_v1', LS_THEME='collect_dash_theme_v1';
 // ---------- state ----------
 let DATA=[]; // {m,r,g,n,t,k,a}  n=สัญญาทั้งหมด t=เป้า k=เก็บได้(สัญญา) a=เก็บได้จำนวน(บาท)
 let META={name:'ข้อมูลตั้งต้น',at:null};
-const S={theme:'light',regions:new Set(),allRegions:[],months:new Set(),thr:.5,group:null,q:'',sort:{key:'g',dir:1},base:'n',metric:'pct',cmp:'share',cmpView:'cls',cmpCls:'P',dsort:{key:'g',dir:1},wf:'a',lbl:{hist:true,wf:true,dMix:true,dLine:true,dBuck:true,dRegion:true,dCmp:true,dSM:true,dNPL:true,line:true,bars:true,region:true,top:true,bot:true,move:true,scatter:false,group:true,pareto:true}};
+const S={theme:'light',regions:new Set(),allRegions:[],months:new Set(),thr:.5,group:null,q:'',sort:{key:'g',dir:1},base:'n',metric:'pct',cmp:'share',cmpView:'cls',cmpCls:'P',dsort:{key:'g',dir:1},wf:'a',lineM:'pct',dumb:'r',lbl:{hist:true,wf:true,dumb:true,cva:false,dMix:true,dLine:true,dBuck:true,dRegion:true,dCmp:true,dSM:true,dNPL:true,line:true,bars:true,region:true,top:true,bot:true,move:true,scatter:false,group:true,pareto:true}};
 let MONTHS=[],REGIONS=[];
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -465,6 +482,8 @@ $('#selCmpCls').onchange=e=>{S.cmpCls=e.target.value;if(hasDebt())renderDCmp()};
 $('#selCmp').onchange=e=>{S.cmp=e.target.value;if(hasDebt())renderDCmp()};
 $('#selMetric').onchange=e=>{S.metric=e.target.value;if(hasDebt())renderDBuck()};
 $('#selWF').onchange=e=>{S.wf=e.target.value;renderWF()};
+$('#selLine').onchange=e=>{S.lineM=e.target.value;renderLine()};
+$('#selDumb').onchange=e=>{S.dumb=e.target.value;renderDumb()};
 $('#btnXlsx').onclick=()=>exportXlsx();
 $('#btnPrint').onclick=()=>{closeExp();window.print()};
 $('#btnColorReset').onclick=()=>{COLORS={};saveColors();buildColors();buildFilters();renderAll()};
@@ -513,20 +532,22 @@ function lineChart(el,months,series,o={}){
   const w=W(el),h=hh(el,o.h||300),m={l:46,r:o.rightPad??96,t:10,b:26};
   const vals=series.flatMap(s=>s.values).filter(v=>v!=null);
   if(!vals.length||months.length<1)return emptyMsg(el,'ไม่มีข้อมูล');
-  let lo=Math.min(...vals),hi=Math.max(...vals);const padv=(hi-lo)*.12||.05;lo=Math.max(0,lo-padv);hi=Math.min(1.2,hi+padv);
+  let lo=Math.min(...vals),hi=Math.max(...vals);const padv=(hi-lo)*.12||.05;if(o.neg){lo=Math.min(0,lo-padv);hi=Math.max(0,hi+padv)}else{lo=Math.max(0,lo-padv);hi=Math.min(1.2,hi+padv)}
+  const fv=o.fmt||pct,fl=o.fl||(v=>(v*100).toFixed(1)),fa=o.axis||(d=>Math.round(d*100)+'%');
   const x=d3.scalePoint().domain(months).range([m.l,w-m.r]).padding(.3);
   const y=d3.scaleLinear().domain([lo,hi]).nice().range([h-m.b,m.t]);
   const svg=svgIn(el,w,h);
-  axisStyle(svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d=>Math.round(d*100)+'%').tickSize(-(w-m.l-m.r)).tickPadding(8)).call(g=>g.select('.domain').remove()));
+  axisStyle(svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(fa).tickSize(-(w-m.l-m.r)).tickPadding(8)).call(g=>g.select('.domain').remove()));
   axisStyle(svg.append('g').attr('transform',`translate(0,${h-m.b})`).call(d3.axisBottom(x).tickFormat(mShort).tickSize(0).tickPadding(8)).call(g=>g.select('.domain').style('stroke','var(--border)')));
+  if(o.neg&&lo<0&&hi>0)svg.append('line').attr('x1',m.l).attr('x2',w-m.r).attr('y1',y(0)).attr('y2',y(0)).style('stroke','var(--text2)').style('stroke-width',1.2);
   const ln=d3.line().defined(d=>d!=null).x((d,i)=>x(months[i])).y(d=>y(d));
   const lab=[];
   series.forEach(s=>{
     svg.append('path').datum(s.values).attr('d',ln).attr('fill','none').style('stroke',s.color).attr('stroke-width',s.w||2).attr('stroke-linejoin','round').attr('stroke-linecap','round').attr('stroke-dasharray',s.dash||null);
-    if(o.labels&&!s.dash)s.values.forEach((v,i)=>{if(v!=null)seriesText(svg.append('text').attr('x',x(months[i])).attr('y',y(v)-9).attr('text-anchor','middle').style('font-size','10.5px').style('font-weight','600'),s.color).text((v*100).toFixed(1))});
+    if(o.labels&&!s.dash)s.values.forEach((v,i)=>{if(v!=null)seriesText(svg.append('text').attr('x',x(months[i])).attr('y',y(v)-9).attr('text-anchor','middle').style('font-size','10.5px').style('font-weight','600'),s.color).text(fl(v))});
     s.values.forEach((v,i)=>{if(v!=null&&!s.dash)svg.append('path').attr('d',symPath(s.shape||d3.symbolCircle,s.shape?58:30)).attr('transform',`translate(${x(months[i])},${y(v)})`).style('fill',s.color).style('stroke','var(--surface)').attr('stroke-width',1.2)});
     const li=s.values.map((v,i)=>v!=null?i:-1).filter(i=>i>=0).pop();
-    if(li!=null&&li>=0&&series.length<=5)lab.push({y:y(s.values[li])+4,text:s.name+' '+pct(s.values[li]),color:s.color});
+    if(li!=null&&li>=0&&series.length<=5)lab.push({y:y(s.values[li])+4,text:s.name+' '+fv(s.values[li]),color:s.color});
   });
   labelsNoOverlap(lab).forEach(l=>seriesText(svg.append('text').attr('x',w-m.r+8).attr('y',l.y).style('font-size','11.5px').style('font-weight','600'),l.color).text(l.text.length>22?l.text.slice(0,21)+'…':l.text));
   const cross=svg.append('line').attr('y1',m.t).attr('y2',h-m.b).style('stroke','var(--muted)').attr('stroke-dasharray','3 3').style('display','none');
@@ -535,7 +556,7 @@ function lineChart(el,months,series,o={}){
    .on('pointermove',ev=>{const [px]=d3.pointer(ev);let best=0,bd=1e9;months.forEach((mo,i)=>{const d=Math.abs(x(mo)-px);if(d<bd){bd=d;best=i}});
       const cx=x(months[best]);cross.attr('x1',cx).attr('x2',cx).style('display',null);ring.selectAll('*').remove();
       let html=`<div class="h">${esc(months[best])}</div>`;
-      series.filter(s=>s.values[best]!=null).sort((a,b)=>b.values[best]-a.values[best]).forEach(s=>{ring.append('path').attr('d',symPath(s.shape||d3.symbolCircle,s.shape?130:60)).attr('transform',`translate(${cx},${y(s.values[best])})`).style('fill',s.color).style('stroke','var(--surface)').attr('stroke-width',2);html+=trow(s.sw||(s.reg?shapeHTML(s.reg):s.color),s.name,pct(s.values[best]))});
+      series.filter(s=>s.values[best]!=null).sort((a,b)=>b.values[best]-a.values[best]).forEach(s=>{ring.append('path').attr('d',symPath(s.shape||d3.symbolCircle,s.shape?130:60)).attr('transform',`translate(${cx},${y(s.values[best])})`).style('fill',s.color).style('stroke','var(--surface)').attr('stroke-width',2);html+=trow(s.sw||(s.reg?shapeHTML(s.reg):s.color),s.name,fv(s.values[best]))});
       showTip(html,ev)})
    .on('pointerleave',()=>{cross.style('display','none');ring.selectAll('*').remove();hideTip()});
 }
@@ -639,14 +660,83 @@ function renderInsights(){
   if(ms.length>1){const b=[...ms].sort((a,b)=>b.pct-a.pct);out.push(['เดือนที่ดี/แย่ในช่วง',`เดือนที่ดีที่สุด <b>${esc(b[0].m)}</b> (${pct(b[0].pct)}) · แย่สุด <b>${esc(b[b.length-1].m)}</b> (${pct(b[b.length-1].pct)})`])}
   $('#insights').innerHTML=out.map(([t,h])=>`<div class="ins"><div class="t">${t}</div>${h}</div>`).join('');
 }
+const LINE_M={
+  pct:{t:'แนวโน้ม % เก็บได้ (ยอดเงิน) รายเดือน แยกภาค',f:a=>a.pct,d:'% = ยอดเก็บได้ ÷ เป้าค่างวด'},
+  cpct:{t:'แนวโน้ม % สัญญาที่เก็บได้ รายเดือน แยกภาค',f:a=>a.cpct,d:'% = สัญญาที่เก็บได้ ÷ สัญญาทั้งหมด'},
+  diff:{t:'ช่องว่าง % สัญญา − % ยอดเงิน รายเดือน แยกภาค',f:a=>a.cpct!=null&&a.pct!=null?a.cpct-a.pct:null,d:'บวก = เก็บได้ตามจำนวนสัญญามากกว่าตามยอดเงิน (ชำระไม่เต็มงวด หรือยอดค้างอยู่ในสัญญายอดสูง) · ยิ่งสูงยิ่งต้องดู'}};
 function renderLine(){
-  const rr=S.allRegions.filter(r=>S.regions.has(r));
-  const TM=trendM();
-  const series=rr.map(r=>({name:r,reg:r,shape:regionShape(r),color:regionColor(r),values:TM.map(m=>agg(DATA.filter(d=>d.r===r&&d.m===m)).pct)}));
-  series.push({name:'ภาพรวม',color:'var(--text2)',dash:'5 4',w:1.75,values:TM.map(m=>agg(rowsR().filter(d=>d.m===m)).pct)});
-  $('#hLine').textContent=`% = ยอดเก็บได้ ÷ เป้าค่างวด · เส้นประ = ภาพรวมตามภาคที่เลือก · ${selM().length>=2?'แสดงเฉพาะเดือนที่เลือก':'เลือก 2 เดือนขึ้นไปเพื่อดูเฉพาะช่วง (ตอนนี้แสดงทุกเดือน)'} · ชี้ที่จุดเพื่อดูค่า`;
+  const rr=S.allRegions.filter(r=>S.regions.has(r)),TM=trendM(),M=LINE_M[S.lineM]||LINE_M.pct,diff=S.lineM==='diff';
+  const series=rr.map(r=>({name:r,reg:r,shape:regionShape(r),color:regionColor(r),values:TM.map(m=>M.f(agg(DATA.filter(d=>d.r===r&&d.m===m))))}));
+  series.push({name:'ภาพรวม',color:'var(--text2)',dash:'5 4',w:1.75,values:TM.map(m=>M.f(agg(rowsR().filter(d=>d.m===m))))});
+  $('#tLine').textContent=M.t;
+  $('#hLine').textContent=`${M.d} · เส้นประ = ภาพรวมตามภาคที่เลือก · ${selM().length>=2?'แสดงเฉพาะเดือนที่เลือก':'เลือก 2 เดือนขึ้นไปเพื่อดูเฉพาะช่วง (ตอนนี้แสดงทุกเดือน)'} · ชี้ที่จุดเพื่อดูค่า`;
   $('#lgLine').innerHTML=series.map(s=>s.reg?`<span>${shapeHTML(s.reg)}${esc(s.name)}</span>`:`<span><i style="background:${s.color};${s.dash?'height:2px;vertical-align:3px':''}"></i>${esc(s.name)}</span>`).join('');
-  lineChart($('#chLine'),TM,series,{labels:S.lbl.line});
+  lineChart($('#chLine'),TM,series,diff?{labels:S.lbl.line,neg:true,fmt:v=>pp(v),fl:v=>(v>=0?'+':'')+(v*100).toFixed(1),axis:d=>(d>0?'+':'')+Math.round(d*100)}:{labels:S.lbl.line});
+}
+
+// ---------- % สัญญา vs % ยอดเงิน ----------
+const C_AMT='var(--accent)',C_CNT='var(--s4)';
+function renderDumb(){
+  const el=$('#chDumb'),rows=curRows(),byG=S.dumb==='g';
+  let items;
+  if(!byG){items=S.allRegions.filter(r=>S.regions.has(r)).map(r=>({label:r,reg:r,...agg(rows.filter(d=>d.r===r))}));if(items.length>1)items.push({label:'รวมที่เลือก',tot:true,...agg(rows)})}
+  else items=groupAgg(rows).filter(g=>g.pct!=null&&g.cpct!=null).map(g=>({label:g.g,reg:g.r,group:g.g,...g})).sort((a,b)=>(b.cpct-b.pct)-(a.cpct-a.pct)).slice(0,15);
+  items=items.filter(x=>x.pct!=null&&x.cpct!=null);
+  $('#hDumb').textContent=monthLabel()+(byG?' · เรียงช่องว่างมาก → น้อย · คลิกเพื่อดูแนวโน้มกลุ่ม':'');
+  if(!items.length)return emptyMsg(el,'ไม่มีข้อมูล');
+  const w=W(el),rh=(byG?24:34)*(isExp(el)?1.4:1),m={l:byG?(w<420?110:140):(w<420?80:100),r:62,t:24,b:6},h=items.length*rh+m.t+m.b;
+  const all=items.flatMap(x=>[x.pct,x.cpct]);
+  const x=d3.scaleLinear().domain([Math.max(0,d3.min(all)-.04),Math.min(1.05,d3.max(all)+.04)]).nice().range([m.l,w-m.r]);
+  const svg=svgIn(el,w,h);
+  axisStyle(svg.append('g').attr('transform',`translate(0,${m.t-4})`).call(d3.axisTop(x).ticks(Math.max(3,Math.floor((w-m.l-m.r)/70))).tickFormat(d=>Math.round(d*100)+'%').tickSize(-(h-m.t-m.b)).tickPadding(6)).call(g=>g.select('.domain').remove()));
+  const mx=w<420?14:19,fs=S.lbl.dumb?9.5:0;
+  items.forEach((it,i)=>{
+    const yy=m.t+i*rh+rh/2,xa=x(it.pct),xc=x(it.cpct),gap=it.cpct-it.pct;
+    if(it.tot)svg.append('line').attr('x1',4).attr('x2',w-4).attr('y1',yy-rh/2).attr('y2',yy-rh/2).style('stroke','var(--border)');
+    svg.append('text').attr('x',m.l-8).attr('y',yy+4).attr('text-anchor','end').style('fill',it.tot?'var(--text)':'var(--text2)').style('font-size','11.5px').style('font-weight',it.tot?'700':'400').text(it.label.length>mx?it.label.slice(0,mx-1)+'…':it.label);
+    svg.append('line').attr('x1',xa).attr('x2',xc).attr('y1',yy).attr('y2',yy).style('stroke',it.reg?regionColor(it.reg):'var(--text2)').attr('stroke-width',byG?3:4).attr('stroke-opacity',.45).attr('stroke-linecap','round');
+    svg.append('circle').attr('cx',xa).attr('cy',yy).attr('r',byG?5:6.5).style('fill',C_AMT).style('stroke','var(--surface)').attr('stroke-width',1.5);
+    svg.append('path').attr('d',symPath(d3.symbolDiamond,byG?70:110)).attr('transform',`translate(${xc},${yy})`).style('fill',C_CNT).style('stroke','var(--surface)').attr('stroke-width',1.5);
+    if(fs){const left=Math.min(xa,xc),right=Math.max(xa,xc),near=right-left<44;
+      const ta=(xa<=xc)?{x:xa-8,a:'end'}:{x:xa+8,a:'start'},tc=(xa<=xc)?{x:xc+8,a:'start'}:{x:xc-8,a:'end'};
+      [[ta,it.pct,C_AMT],[tc,it.cpct,C_CNT]].forEach(([p,v,c])=>seriesText(svg.append('text').attr('x',p.x).attr('y',near&&byG?yy+3.5:yy+3.5).attr('text-anchor',p.a).style('font-size',fs+'px').style('font-weight','600'),c).text((v*100).toFixed(1)))}
+    svg.append('text').attr('x',w-m.r+10).attr('y',yy+4).style('fill',gap>0?'var(--down)':'var(--text2)').style('font-size','11.5px').style('font-weight','700').text((gap>=0?'+':'')+(gap*100).toFixed(1));
+    const tip=`<div class="h">${it.reg?shapeHTML(it.reg):''}${esc(it.label)}</div>`+trow(C_AMT,'% ยอดเงิน',pct(it.pct))+trow(C_CNT,'% สัญญา',pct(it.cpct))+trow('','ช่องว่าง',pp(gap))+trow('','สัญญาเก็บได้',fmtInt(it.k)+' / '+fmtInt(it.n))+trow('','เก็บได้','฿'+fmtInt(it.a)+' / ฿'+fmtInt(it.t))+(it.k&&it.n-it.k?trow('','เก็บได้เฉลี่ย/สัญญาที่เก็บได้','฿'+fmtInt(it.a/it.k)):'')+(it.n?trow('','เป้าเฉลี่ย/สัญญา','฿'+fmtInt(it.t/it.n)):'');
+    svg.append('rect').attr('x',0).attr('y',yy-rh/2).attr('width',w).attr('height',rh).attr('fill','transparent').style('cursor',it.group?'pointer':'default').on('pointermove',ev=>showTip(tip,ev)).on('pointerleave',hideTip).on('click',()=>{if(it.group){S.group=it.group;renderGroup();renderTable();renderScatter()}});
+  });
+}
+function renderCvA(){
+  const el=$('#chCvA'),TM=trendM(),rr=S.allRegions.filter(r=>S.regions.has(r));
+  const panels=[...rr.map(r=>({name:r,reg:r,rows:DATA.filter(d=>d.r===r)})),...(rr.length>1?[{name:'รวมที่เลือก',rows:rowsR()}]:[])];
+  panels.forEach(p=>p.v=TM.map(m=>agg(p.rows.filter(d=>d.m===m))));
+  $('#hCvA').textContent=`แต่ละช่อง = 1 ภาค ใช้สเกลแกนเดียวกันทุกช่องจึงเทียบข้ามภาคได้ · พื้นที่แรเงา = ช่องว่างระหว่าง % สัญญา กับ % ยอดเงิน · ${selM().length>=2?'เฉพาะเดือนที่เลือก':'ทุกเดือน'} · ชี้เพื่อดูค่า`;
+  const vals=panels.flatMap(p=>p.v.flatMap(a=>[a.pct,a.cpct])).filter(v=>v!=null);
+  if(!vals.length||!TM.length)return emptyMsg(el,'ไม่มีข้อมูล');
+  const pad=(d3.max(vals)-d3.min(vals))*.12||.05,dom=[Math.max(0,d3.min(vals)-pad),Math.min(1.1,d3.max(vals)+pad)];
+  el.innerHTML='<div class="smgrid"></div>';const wrap=el.firstChild;
+  panels.forEach(p=>{
+    const last=[...p.v].reverse().find(a=>a.pct!=null&&a.cpct!=null),g=last?last.cpct-last.pct:null;
+    const box=document.createElement('div');box.className='sm';wrap.appendChild(box);
+    box.innerHTML=`<div class="smh"><span>${p.reg?shapeHTML(p.reg):''}${esc(p.name)}</span><span class="g">${g==null?'':'ช่องว่างล่าสุด '+pp(g)}</span></div><div></div>`;
+    const c=box.lastChild,w=Math.max(200,c.clientWidth||250),h=hh(el,170),m={l:34,r:8,t:12,b:22};
+    const x=d3.scalePoint().domain(TM).range([m.l,w-m.r]).padding(.3),y=d3.scaleLinear().domain(dom).nice().range([h-m.b,m.t]);
+    const svg=svgIn(c,w,h);
+    axisStyle(svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(d=>Math.round(d*100)+'%').tickSize(-(w-m.l-m.r)).tickPadding(5)).call(gg=>gg.select('.domain').remove()));
+    const step=Math.ceil(TM.length/Math.max(1,Math.floor((w-m.l-m.r)/38)));
+    axisStyle(svg.append('g').attr('transform',`translate(0,${h-m.b})`).call(d3.axisBottom(x).tickValues(TM.filter((_,i)=>i%step===0||i===TM.length-1)).tickFormat(mShort).tickSize(0).tickPadding(6)).call(gg=>gg.select('.domain').style('stroke','var(--border)')));
+    const pts=p.v.map((a,i)=>({m:TM[i],a}));
+    svg.append('path').datum(pts).attr('d',d3.area().defined(d=>d.a.pct!=null&&d.a.cpct!=null).x(d=>x(d.m)).y0(d=>y(d.a.pct)).y1(d=>y(d.a.cpct))).style('fill',C_CNT).style('fill-opacity',.14);
+    [['pct',C_AMT,d3.symbolCircle],['cpct',C_CNT,d3.symbolDiamond]].forEach(([k,col,sym])=>{
+      svg.append('path').datum(pts).attr('d',d3.line().defined(d=>d.a[k]!=null).x(d=>x(d.m)).y(d=>y(d.a[k]))).attr('fill','none').style('stroke',col).attr('stroke-width',2.2).attr('stroke-linejoin','round');
+      pts.forEach(d=>{if(d.a[k]==null)return;svg.append('path').attr('d',symPath(sym,k==='pct'?26:36)).attr('transform',`translate(${x(d.m)},${y(d.a[k])})`).style('fill',col).style('stroke','var(--surface)').attr('stroke-width',1)});
+      if(S.lbl.cva)pts.forEach(d=>{const v=d.a[k],o=d.a[k==='pct'?'cpct':'pct'];if(v==null)return;const up=o==null||v>=o;seriesText(svg.append('text').attr('x',x(d.m)).attr('y',y(v)+(up?-6:13)).attr('text-anchor','middle').style('font-size','9px').style('font-weight','600'),col).text((v*100).toFixed(1))});
+    });
+    const cross=svg.append('line').attr('y1',m.t).attr('y2',h-m.b).style('stroke','var(--muted)').attr('stroke-dasharray','3 3').style('display','none');
+    svg.append('rect').attr('x',m.l).attr('y',0).attr('width',w-m.l-m.r).attr('height',h).attr('fill','transparent')
+     .on('pointermove',ev=>{const [px]=d3.pointer(ev);let bi=0,bd=1e9;TM.forEach((mo,i)=>{const d=Math.abs(x(mo)-px);if(d<bd){bd=d;bi=i}});const a=p.v[bi];cross.attr('x1',x(TM[bi])).attr('x2',x(TM[bi])).style('display',null);
+       showTip(`<div class="h">${esc(p.name)} · ${esc(TM[bi])}</div>`+trow(C_AMT,'% ยอดเงิน',pct(a.pct))+trow(C_CNT,'% สัญญา',pct(a.cpct))+trow('','ช่องว่าง',a.pct!=null&&a.cpct!=null?pp(a.cpct-a.pct):'–')+trow('','สัญญาเก็บได้',fmtInt(a.k)+' / '+fmtInt(a.n))+trow('','เก็บได้','฿'+fmtInt(a.a)+' / ฿'+fmtInt(a.t)),ev)})
+     .on('pointerleave',()=>{cross.style('display','none');hideTip()});
+  });
 }
 function renderBars(){
   const data=trendM().map(m=>({m,...agg(rowsR().filter(d=>d.m===m))})).filter(d=>d.cnt);
@@ -1097,7 +1187,7 @@ function renderDebt(){
 function renderAll(){
   document.body.classList.toggle('is-empty',!DATA.length);
   if(!DATA.length){$('#meta').textContent='ยังไม่มีข้อมูล · อัปโหลดไฟล์เพื่อเริ่มใช้งาน';$('#upPanel').classList.add('open');return}
-  renderKPIs();renderInsights();renderRecs();renderPareto();renderWatch();renderLine();renderBars();renderRegion();renderRank();renderMove();renderScatter();renderHist();renderWF();renderRegMonth();renderGroup();renderTable();renderDebt();
+  renderKPIs();renderInsights();renderRecs();renderPareto();renderWatch();renderLine();renderBars();renderRegion();renderRank();renderMove();renderScatter();renderDumb();renderCvA();renderHist();renderWF();renderRegMonth();renderGroup();renderTable();renderDebt();
 }
 
 // ---------- expand ----------
@@ -1119,7 +1209,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeExp()});
   let loaded=false;
   try{localStorage.removeItem(LS_DATA)}catch(e){}
   if(!loaded)setData(fromDefault(),{name:'ยังไม่มีข้อมูล',at:null});
-  let t;new ResizeObserver(()=>{clearTimeout(t);t=setTimeout(()=>{if(!DATA.length)return;renderLine();renderBars();renderRegion();renderRank();renderMove();renderScatter();renderHist();renderWF();renderGroup();renderPareto();renderDebt()},120)}).observe(document.getElementById('app'));
+  let t;new ResizeObserver(()=>{clearTimeout(t);t=setTimeout(()=>{if(!DATA.length)return;renderLine();renderBars();renderRegion();renderRank();renderMove();renderScatter();renderDumb();renderCvA();renderHist();renderWF();renderGroup();renderPareto();renderDebt()},120)}).observe(document.getElementById('app'));
 })();
 </script>
 </body>
