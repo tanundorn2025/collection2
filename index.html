@@ -329,8 +329,9 @@ body.is-empty .needdata{display:none}
 
 <script>
 // ===== เวอร์ชัน: แก้ทุกครั้งที่ปล่อยเวอร์ชันใหม่ (เพิ่มรายการบนสุดของ CHANGES และแก้ CHANGELOG.md ให้ตรงกัน) =====
-const APP_VERSION='1.4.2';
+const APP_VERSION='1.4.3';
 const CHANGES=[
+ ['1.4.3','9 ธ.ค. 2569',['ชั้นหนี้ละเอียด 16 ชั้น: ขยายตัวเลขบนแท่ง (แนวตั้ง 12 px, แนวนอน 12.5 px) และตัวหนาขึ้น']],
  ['1.4.2','9 ธ.ค. 2569',['ชั้นหนี้ละเอียด 16 ชั้น: แสดงชื่อชั้นหนี้ใต้รหัส (ตามหัวคอลัมน์ในไฟล์) ตัดบรรทัดอัตโนมัติ']],
  ['1.4.1','9 ธ.ค. 2569',['กราฟ % สัญญา vs % ยอดเงิน รายเดือน แยกภาค: ขยายตัวอักษร (ตัวเลข 12.5 px, แกน 13 px, หัวช่อง 14.5 px) และจุด/เส้นใหญ่ขึ้น','หัวช่องของกราฟแบบแยกภาคทุกกราฟ: ตัวอักษรใหญ่ขึ้น']],
  ['1.4.0','9 ธ.ค. 2569',['ชั้นหนี้ละเอียด 16 ชั้น: เลือกเดือนที่จะเทียบได้ในกราฟเอง 1–6 เดือน ไม่ต้องอิงตัวกรองเดือนด้านบน','ชั้นหนี้ละเอียด 16 ชั้น: แสดงตัวเลขทุกแท่ง ถ้าแท่งแคบจะแสดงเลขแนวตั้ง และกราฟเต็มความกว้างหน้า','สัดส่วนชั้นหนี้ แยกภาค: เต็มความกว้างหน้า','แสดงเลขเวอร์ชันบนแถบตัวกรอง (ติดด้านบนตลอดเวลาเลื่อน) และบนแท็บเบราว์เซอร์']],
@@ -1189,7 +1190,7 @@ function renderDBuck(){
   const w=W(el),h=hh(el,np>1?360:320);
   const x0=d3.scaleBand().domain(codes.map(c=>c.code)).range([46,w-8]).padding(np>1?.14:.22),x1=d3.scaleBand().domain(d3.range(np)).range([0,x0.bandwidth()]).padding(np>1?.06:0);
   const bw=x1.bandwidth(),texts=periods.flatMap(p=>codes.map(c=>{const v=vOf(p.bk[c.i]);return v==null?'':mt.f(v)}));
-  const fs=10.5,maxLen=d3.max(texts,t=>t.length)||1,vert=S.lbl.dBuck&&maxLen*fs*.58>bw+2;
+  const fs=12.5,maxLen=d3.max(texts,t=>t.length)||1,vert=S.lbl.dBuck&&maxLen*fs*.58>bw+2;
   // ชื่อชั้นหนี้ใต้รหัส: ตัดรหัสด้านหน้าออก แล้วตัดบรรทัดตามความกว้างแท่ง (สูงสุด 3 บรรทัด)
   const cw=x0.bandwidth(),nameOf=c=>String(c.label||'').replace(new RegExp('^\\s*'+c.code+'[\\s.:\\-–]*'),'').trim();
   const seg=typeof Intl!=='undefined'&&Intl.Segmenter?new Intl.Segmenter('th',{granularity:'word'}):null;
@@ -1198,7 +1199,7 @@ function renderDBuck(){
     words.forEach(wd=>{const cur=lines[lines.length-1];if(cur&&tw(cur+wd)>cw-2)lines.push(wd.trimStart());else lines[lines.length-1]=cur+wd});
     const out=lines.map(l=>l.trim()).filter(Boolean);if(out.length>3){out.length=3;out[2]=out[2].slice(0,-1)+'…'}return out};
   const names=new Map(codes.map(c=>[c.code,wrap(nameOf(c))])),nl=d3.max([...names.values()],a=>a.length)||0;
-  const m={l:46,r:8,t:S.lbl.dBuck?(vert?maxLen*6.4+12:22):14,b:30+nl*14};
+  const m={l:46,r:8,t:S.lbl.dBuck?(vert?maxLen*7.6+14:26):14,b:30+nl*14};
   const allv=periods.flatMap(p=>codes.map(c=>vOf(p.bk[c.i]))).filter(v=>v!=null);
   const y=d3.scaleLinear().domain([Math.min(0,d3.min(allv)||0),(d3.max(allv)||1)*1.04]).nice().range([h-m.b,m.t]);
   const svg=svgIn(el,w,h);
@@ -1210,8 +1211,8 @@ function renderDBuck(){
   codes.forEach(c=>{const cl=clsDef(c.k),bx0=x0(c.code);
     periods.forEach((p,pi)=>{const v=vOf(p.bk[c.i]);if(v==null)return;const yy=y(Math.max(v,0)),hh2=Math.max(0,Math.abs(y(v)-y(0))),bx=bx0+x1(pi),r=Math.min(3,bw/2,hh2);
       svg.append('path').attr('d',`M${bx},${yy+hh2}V${yy+r}Q${bx},${yy} ${bx+r},${yy}H${bx+bw-r}Q${bx+bw},${yy} ${bx+bw},${yy+r}V${yy+hh2}Z`).style('fill',p.sh===100?cl.color:`color-mix(in srgb,${cl.color} ${p.sh}%,var(--surface))`);
-      if(S.lbl.dBuck){const t=svg.append('text').style('fill',p.last?'var(--text)':'var(--text2)').style('font-size',(vert?10:fs)+'px').style('font-weight',p.last?'700':'500').text(mt.f(v));
-        if(vert)t.attr('transform',`translate(${bx+bw/2+3.3},${yy-4}) rotate(-90)`).attr('text-anchor','start');
+      if(S.lbl.dBuck){const t=svg.append('text').style('fill',p.last?'var(--text)':'var(--text2)').style('font-size',(vert?12:fs)+'px').style('font-weight',p.last?'800':'600').text(mt.f(v));
+        if(vert)t.attr('transform',`translate(${bx+bw/2+4.2},${yy-5}) rotate(-90)`).attr('text-anchor','start');
         else t.attr('x',bx+bw/2).attr('y',yy-5).attr('text-anchor','middle')}});
     const tip=`<div class="h">${esc(c.label)}</div>`+trow(clsSym(c.k),cl.name,'')+periods.slice().reverse().map((p,ri,arr)=>{const v=vOf(p.bk[c.i]),q=arr[ri+1],pv=q?vOf(q.bk[c.i]):null,d=v!=null&&pv!=null?v-pv:null;
         return trow('',p.m,v==null?'–':mt.f(v)+(d==null?'':` <span style="color:var(--muted);font-weight:500">(${S.metric.endsWith('pct')?pp(d):(d>=0?'+':'−')+fmtM(Math.abs(d))} จากเดือนก่อน)</span>`))}).join('')
